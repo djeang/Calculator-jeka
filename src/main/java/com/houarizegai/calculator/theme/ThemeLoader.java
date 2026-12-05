@@ -1,9 +1,10 @@
 package com.houarizegai.calculator.theme;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.houarizegai.calculator.theme.properties.Theme;
 import com.houarizegai.calculator.theme.properties.ThemeList;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.dataformat.yaml.YAMLMapper;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -17,8 +18,7 @@ public class ThemeLoader {
     }
 
     public static Map<String, Theme> loadThemes() {
-        ObjectMapper mapper = new ObjectMapper(new YAMLFactory());
-        mapper.findAndRegisterModules();
+        ObjectMapper mapper = new YAMLMapper();
         // Read from the classpath, so that themes load whatever the working directory (jar, Git run, bundle)
         try (InputStream in = ThemeLoader.class.getResourceAsStream("/application.yaml")) {
             if (in == null) {
@@ -26,7 +26,7 @@ public class ThemeLoader {
             }
             ThemeList themeList = mapper.readValue(in, ThemeList.class);
             return themeList.getThemesAsMap();
-        } catch (IOException e) {
+        } catch (IOException | JacksonException e) {
             return Collections.emptyMap();
         }
     }
